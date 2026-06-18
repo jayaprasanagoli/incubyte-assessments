@@ -1,0 +1,55 @@
+Feature: Gmail compose function
+
+  Scenario: Successful compose window opens
+    Given the user is logged into Gmail
+    When the user clicks on "Compose"
+    Then a new compose window should appear
+
+  Scenario: Subject field accepts text
+    Given the compose window is open
+    When the user enters "Incubyte" in the subject field
+    Then the subject field should display "Incubyte"
+
+  Scenario: Body field accepts text
+    Given the compose window is open
+    When the user enters "QA test for Incubyte" in the body field
+    Then the body field should display "QA test for Incubyte"
+
+  Scenario: Email sends successfully
+    Given the subject and body are filled
+    When the user clicks "Send"
+    Then the email should be sent successfully
+
+  Scenario: Warning for empty subject
+    Given the compose window is open
+    When the user leaves the subject blank and enters text in the body
+    Then Gmail should show a warning or prevent sending
+
+  Scenario: Warning for empty body
+    Given the compose window is open
+    When the user enters a subject but leaves the body blank
+    Then Gmail should show a warning or prevent sending
+
+  Scenario: Cancel compose
+    Given the compose window is open
+    When the user clicks "Discard"
+    Then the compose window should close without sending
+
+Scenario: Discard confirmation prompt
+    Given the user has opened the compose window
+    And entered text in the subject or body
+    When the user clicks "Discard"
+    Then Gmail should prompt the user to confirm discarding
+    And if the user confirms, the draft should be deleted
+
+Scenario: Session expires after inactivity
+    Given the user is logged into Gmail
+    And the user remains idle for the configured timeout period
+    When the user tries to interact with Gmail
+    Then Gmail should prompt the user to log in again
+
+  Scenario: Attempt to send email after timeout
+    Given the user’s session has expired
+    When the user clicks "Send" on a draft email
+    Then Gmail should redirect to the login page
+    And the email should not be sent
